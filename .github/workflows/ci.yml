@@ -1,0 +1,28 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Compile check
+        run: python -m py_compile scripts/fieldkit.py
+      - name: Install test dependencies
+        run: python -m pip install -r requirements-dev.txt
+      - name: Run the expedition on the example habitat
+        run: |
+          python scripts/fieldkit.py map examples/habitat --no-git -o /tmp/fd.json
+          python scripts/fieldkit.py report /tmp/fd.json
+      - name: Test suite
+        run: python -m pytest tests/ -q
