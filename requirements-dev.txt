@@ -1,0 +1,3 @@
+# Runtime dependencies: none - the Field Kit is stdlib-only.
+# Development/test dependencies only:
+pytest>=8.0,<10
