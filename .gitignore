@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+# generated outputs at the repo root (the shipped example under
+# examples/ IS committed, so anchor these to the root only)
+/field_data.json
+/documentary.md
