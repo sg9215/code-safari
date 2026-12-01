@@ -305,6 +305,15 @@ class TestReport:
 
 
 class TestUnits:
+    def test_parse_git_date_handles_both_git_formats(self, fieldkit_mod):
+        """Regression: newer git emits 'Z' for UTC; Python 3.10's
+        fromisoformat rejects it. The parser must normalize both."""
+        assert fieldkit_mod.parse_git_date("2020-01-01T00:00:00+00:00") is not None
+        assert fieldkit_mod.parse_git_date("2020-01-01T00:00:00Z") is not None
+        assert fieldkit_mod.parse_git_date("2020-01-01T00:00:00+05:00") is not None
+        assert fieldkit_mod.parse_git_date("not a date") is None
+        assert fieldkit_mod.parse_git_date("") is None
+
     def test_module_aliases(self, fieldkit_mod):
         aliases = fieldkit_mod.module_aliases("src/everglades/ingest.py")
         assert aliases == {"ingest", "everglades.ingest", "src.everglades.ingest"}

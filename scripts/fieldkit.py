@@ -513,6 +513,22 @@ def build_lineage_index(git_history: dict[str, dict] | None) -> dict[str, dict]:
     return index
 
 
+def parse_git_date(raw: str) -> datetime | None:
+    """Parse git ISO-8601 dates across git versions and Python 3.10.
+
+    Newer git emits a trailing 'Z' for UTC; Python < 3.11's
+    fromisoformat rejects 'Z', so normalize it to '+00:00' first.
+    """
+    if not raw:
+        return None
+    if raw.endswith("Z"):
+        raw = raw[:-1] + "+00:00"
+    try:
+        return datetime.fromisoformat(raw)
+    except ValueError:
+        return None
+
+
 def run_expedition(root: Path, max_files: int, extra_excludes: set[str],
                    use_git: bool) -> dict:
     exp = Expedition(root, max_files, extra_excludes, use_git)
@@ -540,11 +556,11 @@ def run_expedition(root: Path, max_files: int, extra_excludes: set[str],
         lineage = lineage_index.get(relpath)
         age_days = None
         if lineage:
-            try:
-                last = datetime.fromisoformat(lineage["last_seen"])
-                age_days = max(0, (now - last).days)
-            except ValueError:
+            last = parse_git_date(lineage["last_seen"])
+            if last is None:
                 lineage = None
+            else:
+                age_days = max(0, (now - last).days)
         doc_words = py_info["doc_words"] if py_info else 0
         if language != "python":
             doc_words = commentish_lines(text, language)
